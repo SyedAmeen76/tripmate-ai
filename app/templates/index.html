@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripMate AI — Multi-Agent Flight Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <section class="hero" id="top">
+    <div class="hero-overlay"></div>
+
+    <!-- Top Frosted Navbar -->
+    <header class="navbar glass-pill">
+      <a href="#top" class="brand">
+        <span class="brand-mark">TM</span>
+        <span class="brand-text">
+          <strong>TRIPMATE AI</strong>
+          <small>Flight &amp; Itinerary Agents</small>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#planner-form">Plan Trip</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#results-section">Results</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="currency-select" class="glass-select" aria-label="Currency">
+          <option value="INR" selected>INR (₹)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+        <span class="mode-badge" id="mode-badge">Demo Mode</span>
+      </div>
+    </header>
+
+    <!-- Center Hero Content -->
+    <div class="hero-center">
+      <h1 class="hero-title">Where Will You Go Next?</h1>
+      <p class="hero-subtitle">
+        Enter your flight route, dates, travelers, and budget—our AI agents coordinate flights,
+        stays, itineraries, and budget checks in one place.
+      </p>
+      <a href="#destinations" class="btn-secondary-glass">Explore Destinations</a>
+
+      <!-- Frosted Search Bar WITH Budget Slot -->
+      <form id="planner-form" class="search-glass">
+        <div class="search-field">
+          <label for="origin-input">From (Origin)</label>
+          <input
+            type="text"
+            id="origin-input"
+            name="origin"
+            placeholder="BLR or Bengaluru"
+            value="BLR"
+            required
+          />
+        </div>
+
+        <div class="search-divider"></div>
+
+        <div class="search-field">
+          <label for="destination-input">To (Destination)</label>
+          <input
+            type="text"
+            id="destination-input"
+            name="destination"
+            placeholder="GOI or Goa"
+            required
+          />
+        </div>
+
+        <div class="search-divider"></div>
+
+        <div class="search-field">
+          <label for="days-input">Days / Dates</label>
+          <input
+            type="text"
+            id="days-input"
+            name="dates_or_days"
+            placeholder="3 Days"
+            value="3 Days"
+            required
+          />
+        </div>
+
+        <div class="search-divider"></div>
+
+        <div class="search-field">
+          <label for="travelers-input">Travelers</label>
+          <input
+            type="number"
+            id="travelers-input"
+            name="travelers"
+            min="1"
+            max="20"
+            value="2"
+            required
+          />
+        </div>
+
+        <div class="search-divider"></div>
+
+        <div class="search-field">
+          <label for="budget-input">Budget (<span id="currency-symbol">₹</span>)</label>
+          <input
+            type="number"
+            id="budget-input"
+            name="budget"
+            min="500"
+            step="500"
+            placeholder="25000"
+            value="25000"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-primary-coral" id="submit-btn">
+          Plan Trip
+        </button>
+      </form>
+
+      <!-- Optional Natural-Language Prompt Toggle -->
+      <div class="nl-toggle-wrap">
+        <button type="button" class="nl-toggle-btn" id="nl-toggle-btn">
+          + Add natural-language trip notes / follow-up
+        </button>
+      </div>
+
+      <div class="nl-panel glass-card hidden" id="nl-panel">
+        <label for="nl-query">Natural-Language Request or Follow-Up (uses Thread ID)</label>
+        <textarea
+          id="nl-query"
+          rows="2"
+          placeholder="Example: Morning flights preferred, beachside stay near Baga, keep total near ₹25,000..."
+        ></textarea>
+        <div class="thread-row">
+          <span>Session Thread ID: <code id="thread-id-display">new-session</code></span>
+          <button type="button" class="btn-ghost-sm" id="reset-thread-btn">New Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom
