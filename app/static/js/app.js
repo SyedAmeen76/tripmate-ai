@@ -1,6 +1,9 @@
 const form = document.getElementById("planner-form");
 const currencySelect = document.getElementById("currency-select");
 const currencySymbol = document.getElementById("currency-symbol");
+const profileBtn = document.getElementById("profile-btn");
+const menuBtn = document.getElementById("menu-btn");
+const navDrawer = document.getElementById("nav-drawer");
 const nlToggleBtn = document.getElementById("nl-toggle-btn");
 const nlPanel = document.getElementById("nl-panel");
 const nlQuery = document.getElementById("nl-query");
@@ -8,9 +11,22 @@ const resetThreadBtn = document.getElementById("reset-thread-btn");
 const threadDisplay = document.getElementById("thread-id-display");
 const statusBanner = document.getElementById("status-banner");
 const resultsContainer = document.getElementById("results-container");
-const modeBadge = document.getElementById("mode-badge");
 
 let currentThreadId = null;
+
+function toggleDrawer() {
+  const isHidden = navDrawer.classList.contains("hidden");
+  navDrawer.classList.toggle("hidden", !isHidden);
+  menuBtn.setAttribute("aria-expanded", String(isHidden));
+}
+
+if (profileBtn) {
+  profileBtn.addEventListener("click", toggleDrawer);
+}
+
+if (menuBtn) {
+  menuBtn.addEventListener("click", toggleDrawer);
+}
 
 // Update budget symbol when currency changes
 currencySelect.addEventListener("change", () => {
@@ -40,16 +56,6 @@ document.querySelectorAll(".dest-card").forEach((card) => {
     document.getElementById("planner-form").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 });
-
-// Check provider mode on load
-fetch("/api/providers")
-  .then((res) => (res.ok ? res.json() : null))
-  .then((data) => {
-    if (data && data.live_ready) {
-      modeBadge.textContent = "Live APIs";
-    }
-  })
-  .catch(() => {});
 
 function formatMoney(amount, currency) {
   const sym = currency === "USD" ? "$" : "₹";
@@ -90,14 +96,32 @@ function renderResults(data) {
     )
     .join("");
 
+  const stepIcons = ["✈️", "🏛️", "🗺️", "🍽️", "🌍"];
   const itineraryHtml = (data.itinerary || [])
-    .map(
-      (day) => `
-      <div class="item-box">
-        <strong>Day ${day.day}: ${day.title}</strong><br/>
-        <span>${day.details}</span>
-      </div>`
-    )
+    .map((day, idx) => {
+      const stepNum = String(day.day || idx + 1).padStart(2, "0");
+      const icon = stepIcons[idx % stepIcons.length];
+      return `
+      <div class="timeline-row">
+        <div class="timeline-left">
+          <h3>Day ${stepNum}</h3>
+          <p>${day.title}</p>
+        </div>
+        <div class="timeline-node">
+          <div class="timeline-circle">
+            <small>STEP</small>
+            <span>${stepNum}</span>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <div>
+            <h4>${day.title}</h4>
+            <p>${day.details}</p>
+          </div>
+          <span class="timeline-icon" aria-hidden="true">${icon}</span>
+        </div>
+      </div>`;
+    })
     .join("");
 
   const shortfallHtml =
@@ -139,8 +163,9 @@ function renderResults(data) {
     </article>
 
     <article class="result-card full-width">
-      <h2>Day-by-Day Itinerary</h2>
-      <div class="item-list">${itineraryHtml || "<p>Itinerary unavailable.</p>"}</div>
+      <h2>Day-by-Day Itinerary <span class="tag tag-${flightTag}">${data.itinerary?.length || 0} Days</span></h2>
+        <div class="timeline">${itineraryHtml || "<p>Itinerary unavailable.</p>"}
+      </div>
     </article>
   `;
 
